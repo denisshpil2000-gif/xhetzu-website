@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XHETZU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:    #ffffff;
+      --off:      #e8e8e8;
+      --mid:      #888;
+      --dark:     #0a0a0a;
+      --glow:     rgba(255,255,255,0.18);
+      --accent:   #c8ff00;
+      --accent2:  #7b5cff;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #000;
+      font-family: 'Space Grotesk', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 50%,
+          #1e1e1e 0%,
+          #111 30%,
+          #060606 65%,
+          #000 100%);
+    }
+
+    .smoke {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .smoke span {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0;
+      animation: drift var(--dur) ease-in-out infinite var(--delay);
+      background: radial-gradient(circle, var(--c) 0%, transparent 70%);
+    }
+    .smoke span:nth-child(1){ width:500px;height:500px;left:20%;top:10%;--c:rgba(255,255,255,0.04);--dur:18s;--delay:0s; }
+    .smoke span:nth-child(2){ width:400px;height:400px;left:55%;top:35%;--c:rgba(200,255,0,0.025);--dur:22s;--delay:-6s; }
+    .smoke span:nth-child(3){ width:350px;height:350px;left:35%;top:55%;--c:rgba(255,255,255,0.03);--dur:26s;--delay:-12s; }
+    .smoke span:nth-child(4){ width:600px;height:300px;left:10%;top:50%;--c:rgba(123,92,255,0.02);--dur:30s;--delay:-4s; }
+
+    @keyframes drift {
+      0%   { opacity:0; transform: translateY(30px) scale(0.9); }
+      30%  { opacity:1; }
+      70%  { opacity:0.6; }
+      100% { opacity:0; transform: translateY(-40px) scale(1.1); }
+    }
+
+    .card {
+      position: relative;
+      z-index: 10;
+      width: min(420px, 92vw);
+      padding: 56px 40px 48px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04),
+        0 32px 80px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      animation: rise 1s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes rise {
+      from { opacity:0; transform: translateY(32px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0)    scale(1); }
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 96px; height: 96px;
+      margin: 0 auto 28px;
+    }
+    .avatar-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), transparent, var(--accent)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: spin 6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .avatar {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a1a1a, #2e2e2e);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 32px; font-weight: 900;
+      color: var(--white);
+      letter-spacing: -1px;
+      text-shadow: 0 0 30px rgba(200,255,0,0.4);
+    }
+
+    .name {
+      text-align: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--white);
+      text-transform: uppercase;
+      text-shadow:
+        0 0 20px rgba(255,255,255,0.25),
+        0 0 60px rgba(200,255,0,0.12);
+      animation: flicker 8s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      0%,95%,100% { opacity:1; }
+      96%          { opacity:0.85; }
+      97%          { opacity:1; }
+      98.5%        { opacity:0.9; }
+    }
+
+    .tag {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--mid);
+      font-weight: 400;
+    }
+
+    .divider {
+      margin: 28px 0;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+    }
+
+    .links { display: flex; flex-direction: column; gap: 12px; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      text-decoration: none;
+      color: var(--off);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: background 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s;
+    }
+    .btn:hover::before { transform: translateX(100%); }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .btn .icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: box-shadow 0.25s;
+    }
+    .btn .label { flex: 1; }
+    .btn .arrow {
+      color: rgba(255,255,255,0.2);
+      font-size: 18px;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .btn:hover .arrow { transform: translateX(4px); color: rgba(255,255,255,0.5); }
+
+    .btn-tiktok:hover { background: rgba(0,0,0,0.4); border-color: rgba(105,201,208,0.35); box-shadow: 0 0 20px rgba(105,201,208,0.08); }
+    .btn-tiktok .icon { background: #111; box-shadow: inset 0 0 0 1px rgba(105,201,208,0.25); }
+    .btn-tiktok:hover .icon { box-shadow: 0 0 16px rgba(105,201,208,0.4), inset 0 0 0 1px rgba(105,201,208,0.4); }
+
+    .btn-instagram:hover { background: rgba(131,58,180,0.12); border-color: rgba(225,48,108,0.35); box-shadow: 0 0 20px rgba(225,48,108,0.08); }
+    .btn-instagram .icon { background: radial-gradient(circle at 30% 110%, #ffdb8b, #ee653d 25%, #d42e81 50%, #a237b6 75%, #4355c8 100%); }
+
+    .btn-telegram:hover { background: rgba(0,136,204,0.12); border-color: rgba(0,136,204,0.35); box-shadow: 0 0 20px rgba(0,136,204,0.1); }
+    .btn-telegram .icon { background: linear-gradient(135deg, #2aabee, #229ed9); }
+
+    .btn-twitch:hover { background: rgba(145,71,255,0.12); border-color: rgba(145,71,255,0.35); box-shadow: 0 0 20px rgba(145,71,255,0.1); }
+    .btn-twitch .icon { background: #9147ff; }
+
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.15);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 128px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.04) 3px,
+        rgba(0,0,0,0.04) 4px
+      );
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 44px 28px 40px; }
+      .name { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="scene"></div>
+<div class="smoke">
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<div class="card">
+
+  <div class="avatar-wrap">
+    <div class="avatar-ring"></div>
+    <div class="avatar">X</div>
+  </div>
+
+  <h1 class="name">XHETZU</h1>
+  <p class="tag">creator &nbsp;·&nbsp; streamer &nbsp;·&nbsp; content</p>
+
+  <div class="divider"></div>
+
+  <nav class="links">
+
+    <a class="btn btn-tiktok"
+       href="https://www.tiktok.com/@weruxxx11q5?_r=1&_t=ZS-97GQ2aPLpM0"
+       target="_blank" rel="noopener">
+      <span class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.84 4.84 0 01-1-.07z" fill="white"/>
+        </svg>
+      </span>
+      <span class="label">TikTok</span>
+      <span class="arrow">›</span>
+    </a>
+
+    <a class="btn btn-instagram"
+       href="https://www.instagram.com/xd14016?utm_source=qr&igsh=dnM3bTlobnhxZXI4"
+       target="_blank" rel="noopener">
+      <span class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="white" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4.5" stroke="white" stroke-width="2"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="white"/>
+        </svg>
+      </span>
+      <span class="label">Instagram</span>
+      <span class="arrow">›</span>
+    </a>
+
+    <a class="btn btn-telegram"
+       href="https://t.me/Xhetzutgchanel"
+       target="_blank" rel="noopener">
+      <span class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M21.19 3.28L2.55 10.4c-1.27.5-1.26 1.2-.23 1.51l4.79 1.49 11.07-6.97c.52-.32 1-.14.61.2L8.24 16.1l-.35 5.04c.51 0 .74-.23 1.03-.51l2.48-2.39 5.15 3.78c.95.52 1.63.25 1.87-.88l3.38-15.88c.35-1.38-.53-2.01-1.61-1.98z" fill="white"/>
+        </svg>
+      </span>
+      <span class="label">Telegram</span>
+      <span class="arrow">›</span>
+    </a>
+
+    <a class="btn btn-twitch"
+       href="https://www.twitch.tv/xhetzu"
+       target="_blank" rel="noopener">
+      <span class="icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4.26 2L2 7.24V20.5h4.5V23h2.5l2.5-2.5h3.75L21 14.25V2H4.26zM19 13.5l-3 3H12l-2.5 2.5V16.5H5.5V4h13.5V13.5zM15.5 7.5v5h-1.5v-5h1.5zm-4 0v5h-1.5v-5H11.5z" fill="white"/>
+        </svg>
+      </span>
+      <span class="label">Twitch</span>
+      <span class="arrow">›</span>
+    </a>
+
+  </nav>
+
+  <p class="footer">© 2025 XHETZU &nbsp;·&nbsp; all rights reserved</p>
+</div>
+
+<script>
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  document.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'F12') { e.preventDefault(); return; }
+    if (e.ctrlKey && (k === 'u' || k === 'U')) { e.preventDefault(); return; }
+    if (e.ctrlKey && e.shiftKey && ['i','I','j','J','c','C'].includes(k)) { e.preventDefault(); return; }
+    if (e.ctrlKey && (k === 's' || k === 'S')) { e.preventDefault(); return; }
+  });
+
+  (function devBlock() {
+    const threshold = 160;
+    setInterval(() => {
+      if (
+        window.outerWidth - window.innerWidth > threshold ||
+        window.outerHeight - window.innerHeight > threshold
+      ) {
+        document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#fff;font-family:monospace;font-size:14px;letter-spacing:2px;">ACCESS DENIED</div>';
+      }
+    }, 1000);
+  })();
+
+  document.querySelectorAll('.btn').forEach((btn, i) => {
+    btn.style.opacity = '0';
+    btn.style.transform = 'translateY(16px)';
+    btn.style.transition = 'opacity 0.5s ease, transform 0.5s ease, background 0.25s, border-color 0.25s, box-shadow 0.25s';
+    setTimeout(() => {
+      btn.style.opacity = '1';
+      btn.style.transform = 'translateY(0)';
+    }, 600 + i * 100);
+  });
+</script>
+</body>
+</html>
